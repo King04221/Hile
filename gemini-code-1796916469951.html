@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sucursal Virtual</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+      overflow-x: hidden;
+      color: #2c2a29;
+    }
+
+    /* Trazos curvos decorativos superiores */
+    .bg-curves {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 360px;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .bg-curves svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Contenedor central */
+    .main-container {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 20px 16px;
+      z-index: 1;
+    }
+
+    /* Tarjeta blanca principal */
+    .login-card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 440px;
+      border-radius: 10px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.09);
+      padding: 48px 46px 42px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .login-card h1 {
+      font-size: 24px;
+      font-weight: 700;
+      color: #2c2a29;
+      margin-bottom: 14px;
+    }
+
+    .login-card p.subtitle {
+      font-size: 14.5px;
+      line-height: 1.45;
+      color: #3d3b3a;
+      margin-bottom: 42px;
+    }
+
+    /* Grupos de inputs */
+    .input-group {
+      text-align: left;
+      margin-bottom: 26px;
+    }
+
+    .input-wrapper {
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid #595959;
+      padding-bottom: 8px;
+      transition: border-color 0.2s ease;
+    }
+
+    .input-wrapper:focus-within {
+      border-bottom: 2px solid #2c2a29;
+      padding-bottom: 7px;
+    }
+
+    .input-icon {
+      width: 20px;
+      height: 20px;
+      margin-right: 12px;
+      color: #4a4a4a;
+      flex-shrink: 0;
+    }
+
+    .input-wrapper input {
+      width: 100%;
+      border: none;
+      outline: none;
+      font-size: 15px;
+      color: #2c2a29;
+      background: transparent;
+    }
+
+    .input-wrapper input::placeholder {
+      color: #4a4a4a;
+      opacity: 1;
+    }
+
+    .input-wrapper input:read-only {
+      color: #6e6d6c;
+    }
+
+    .helper-link {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #2c2a29;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .helper-link:hover {
+      color: #000000;
+    }
+
+    /* Sección de Clave Dinámica */
+    #dynamic-key-group {
+      display: none;
+      animation: fadeIn 0.35s ease forwards;
+      margin-top: 4px;
+    }
+
+    #dynamic-key-group.visible {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .dynamic-hint {
+      font-size: 11.5px;
+      color: #666666;
+      margin-top: 6px;
+    }
+
+    /* Botón Iniciar sesión */
+    .btn-submit {
+      width: 100%;
+      height: 46px;
+      margin-top: 12px;
+      border: none;
+      border-radius: 25px;
+      background-color: #d9dadb;
+      color: #8c8d8e;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: not-allowed;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .btn-submit.active {
+      background-color: #fdda24;
+      color: #2c2a29;
+      cursor: pointer;
+    }
+
+    .btn-submit.active:hover {
+      background-color: #f5cf08;
+    }
+
+    /* Enlace Crear usuario */
+    .create-user-wrapper {
+      margin-top: 24px;
+    }
+
+    .create-user-link {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #2c2a29;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    /* Overlay circular en el medio para operación de seguridad */
+    .security-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      animation: fadeOverlay 0.25s ease forwards;
+    }
+
+    .security-overlay.active {
+      display: flex;
+    }
+
+    @keyframes fadeOverlay {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .security-circle-box {
+      width: 230px;
+      height: 230px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      position: relative;
+    }
+
+    /* Anillo giratorio alrededor del círculo */
+    .spinner-ring {
+      position: absolute;
+      inset: 8px;
+      border-radius: 50%;
+      border: 4px solid #f0f0f0;
+      border-top-color: #fdda24;
+      border-right-color: #ff7f41;
+      border-bottom-color: #9063cd;
+      animation: spinRing 1.1s linear infinite;
+    }
+
+    @keyframes spinRing {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .security-icon {
+      width: 40px;
+      height: 40px;
+      color: #2c2a29;
+      margin-bottom: 10px;
+      animation: pulseIcon 1.4s ease-in-out infinite;
+    }
+
+    @keyframes pulseIcon {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    .security-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #2c2a29;
+      line-height: 1.3;
+    }
+
+    .security-sub {
+      font-size: 11px;
+      color: #666666;
+      margin-top: 4px;
+    }
+
+    /* Pie de página */
+    footer {
+      width: 100%;
+      padding: 18px 36px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12.5px;
+      color: #2c2a29;
+      z-index: 1;
+    }
+
+    footer a {
+      color: #2c2a29;
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    footer span.dot {
+      color: #777777;
+      margin: 0 4px;
+    }
+
+    @media (max-width: 520px) {
+      .login-card {
+        padding: 36px 24px 32px;
+      }
+      footer {
+        justify-content: center;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Trazos decorativos de fondo -->
+  <div class="bg-curves" aria-hidden="true">
+    <svg viewBox="0 0 1440 360" fill="none" preserveAspectRatio="none">
+      <path d="M 180 -20 Q 280 20 390 85" stroke="#ff7f41" stroke-width="26" stroke-linecap="round" />
+      <path d="M 290 -30 Q 430 65 550 185" stroke="#fdda24" stroke-width="22" stroke-linecap="round" />
+      <path d="M 485 155 Q 525 185 565 215" stroke="#9063cd" stroke-width="22" stroke-linecap="round" />
+      <path d="M 880 220 Q 1080 120 1240 -20" stroke="#ff7f41" stroke-width="22" stroke-linecap="round" />
+      <path d="M 1145 45 Q 1190 15 1230 -25" stroke="#fdda24" stroke-width="26" stroke-linecap="round" />
+    </svg>
+  </div>
+
+  <!-- Contenedor principal -->
+  <main class="main-container">
+    <div class="login-card">
+      <h1>¡Hola!</h1>
+      <p class="subtitle">
+        Ingresa los datos para gestionar tus<br>
+        productos y hacer transacciones.
+      </p>
+
+      <form id="loginForm" autocomplete="off">
+        <!-- Campo Usuario -->
+        <div class="input-group">
+          <div class="input-wrapper">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            <input type="text" id="usuario" placeholder="Usuario" />
+          </div>
+          <a href="#" class="helper-link">¿Olvidaste tu usuario?</a>
+        </div>
+
+        <!-- Campo Clave del cajero -->
+        <div class="input-group">
+          <div class="input-wrapper">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="11" width="16" height="10" rx="2" ry="2"></rect>
+              <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+              <circle cx="12" cy="16" r="1"></circle>
+            </svg>
+            <input type="password" id="clave" placeholder="Clave del cajero" maxlength="4" inputmode="numeric" />
+          </div>
+          <a href="#" class="helper-link">¿Olvidaste o bloqueaste tu clave?</a>
+        </div>
+
+        <!-- Campo Clave dinámica (aparece tras dar clic en Iniciar sesión en el paso 1) -->
+        <div class="input-group" id="dynamic-key-group">
+          <div class="input-wrapper">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+              <line x1="12" y1="18" x2="12.01" y2="18"></line>
+            </svg>
+            <input 
+              type="text" 
+              id="claveDinamica" 
+              placeholder="Clave dinámica" 
+              maxlength="6" 
+              inputmode="numeric" 
+            />
+          </div>
+          <p class="dynamic-hint">Ingresa el código de 6 dígitos generado en tu app.</p>
+        </div>
+
+        <!-- Botón Iniciar sesión -->
+        <button type="submit" id="btnSubmit" class="btn-submit" disabled>
+          Iniciar sesión
+        </button>
+
+        <!-- Crear usuario -->
+        <div class="create-user-wrapper">
+          <a href="#" class="create-user-link">Crear usuario</a>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <!-- Animación circular central de operación de seguridad -->
+  <div class="security-overlay" id="securityOverlay" role="status" aria-live="polite">
+    <div class="security-circle-box">
+      <div class="spinner-ring"></div>
+      <svg class="security-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+        <path d="M9 12l2 2 4-4"></path>
+      </svg>
+      <div class="security-title" id="securityText">Realizando operación<br>de seguridad</div>
+      <div class="security-sub" id="securitySub">Validando clave dinámica...</div>
+    </div>
+  </div>
+
+  <!-- Pie de página -->
+  <footer>
+    <a href="#">¿Problemas para conectarte?</a>
+    <span class="dot">•</span>
+    <a href="#">Aprende sobre seguridad</a>
+    <span class="dot">•</span>
+    <a href="#">Reglamento Sucursal Virtual</a>
+    <span class="dot">•</span>
+    <a href="#">Política de privacidad</a>
+  </footer>
+
+  <script>
+    const inputUsuario = document.getElementById('usuario');
+    const inputClave = document.getElementById('clave');
+    const dynamicGroup = document.getElementById('dynamic-key-group');
+    const inputDinamica = document.getElementById('claveDinamica');
+    const btnSubmit = document.getElementById('btnSubmit');
+    const form = document.getElementById('loginForm');
+    const securityOverlay = document.getElementById('securityOverlay');
+    const securityText = document.getElementById('securityText');
+    const securitySub = document.getElementById('securitySub');
+
+    // Controla en qué paso está el flujo: 1 = Usuario y Clave, 2 = Clave Dinámica
+    let pasoActual = 1;
+
+    function actualizarEstadoBoton() {
+      if (pasoActual === 1) {
+        const usuarioValido = inputUsuario.value.trim().length > 0;
+        const claveValida = inputClave.value.trim().length === 4;
+
+        if (usuarioValido && claveValida) {
+          btnSubmit.disabled = false;
+          btnSubmit.classList.add('active');
+        } else {
+          btnSubmit.disabled = true;
+          btnSubmit.classList.remove('active');
+        }
+      } else if (pasoActual === 2) {
+        const dinamicaValida = /^\d{6}$/.test(inputDinamica.value);
+
+        if (dinamicaValida) {
+          btnSubmit.disabled = false;
+          btnSubmit.classList.add('active');
+        } else {
+          btnSubmit.disabled = true;
+          btnSubmit.classList.remove('active');
+        }
+      }
+    }
+
+    inputUsuario.addEventListener('input', actualizarEstadoBoton);
+
+    inputClave.addEventListener('input', function () {
+      this.value = this.value.replace(/\D/g, '').slice(0, 4);
+      actualizarEstadoBoton();
+    });
+
+    inputDinamica.addEventListener('input', function () {
+      this.value = this.value.replace(/\D/g, '').slice(0, 6);
+      actualizarEstadoBoton();
+    });
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (btnSubmit.disabled) return;
+
+      if (pasoActual === 1) {
+        // Paso 1 -> Mostrar campo Clave Dinámica al dar clic en Iniciar sesión
+        pasoActual = 2;
+        inputUsuario.readOnly = true;
+        inputClave.readOnly = true;
+
+        dynamicGroup.classList.add('visible');
+        btnSubmit.disabled = true;
+        btnSubmit.classList.remove('active');
+        inputDinamica.focus();
+      } else if (pasoActual === 2) {
+        // Paso 2 -> Mostrar animación redonda en el centro realizando operación de seguridad
+        securityText.innerHTML = 'Realizando operación<br>de seguridad';
+        securitySub.textContent = 'Verificando credenciales...';
+        securityOverlay.classList.add('active');
+
+        setTimeout(() => {
+          securityText.innerHTML = 'Operación<br>verificada';
+          securitySub.textContent = 'Acceso autorizado';
+        }, 2500);
+      }
+    });
+  </script>
+</body>
+</html>
